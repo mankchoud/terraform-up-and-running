@@ -19,8 +19,8 @@ resource "aws_security_group" "instance" {
 
   ingress {
 
-    from_port   = 8080
-    to_port     = 8080
+    from_port   = var.server_port
+    to_port     = var.server_port
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
 
@@ -40,7 +40,7 @@ resource "aws_instance" "single_web_server" {
     #!/bin/bash
     mkdir -p /var/www && cd /var/www
     echo "Hello, World" > index.html
-    nohup python3 -m http.server 8080 &
+    nohup python3 -m http.server ${var.server_port} &
     EOF
 
   user_data_replace_on_change = true
