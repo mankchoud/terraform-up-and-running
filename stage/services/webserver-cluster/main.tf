@@ -11,6 +11,9 @@ terraform {
       version = "~> 6.0"        # any 6.x version (>= 6.0, < 7.0)
     }
   }
+  backend "s3" {
+    key = "stage/services/webserver-cluster/terraform.tfstate"
+  }
 }
 
 # =============================================================================
