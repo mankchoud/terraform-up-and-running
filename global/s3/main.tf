@@ -8,12 +8,10 @@ terraform {
     }
   }
 
+  # Partial configuration: shared settings come from ../../backend.hcl
+
   backend "s3" {
-    bucket       = "mlawal-terraform-up-and-running-state"
-    key          = "global/s3/terraform.ftstate"
-    region       = "us-east-1"
-    encrypt      = true
-    use_lockfile = true
+    key = "global/s3/terraform.tfstate"
   }
 }
 
