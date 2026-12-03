@@ -3,3 +3,10 @@ variable "server_port" {
   type        = number
   default     = 8080
 }
+
+variable "http_port" {
+  description = "HTTP port 80"
+  type        = number
+  default     = 80
+
+}
