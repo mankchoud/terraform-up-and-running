@@ -95,13 +95,17 @@ resource "aws_launch_template" "example" {
   # - <<-EOF strips the common indentation, so #!/bin/bash ends up at the very start
   # - ${var.server_port} is replaced by Terraform BEFORE the script is sent to AWS
   # - python3 instead of busybox: Amazon Linux has no busybox
-  user_data = base64encode(<<-EOF
-    #!/bin/bash
-    mkdir -p /var/www && cd /var/www
-    echo "Hello, World" > index.html
-    nohup python3 -m http.server ${var.server_port} &
-    EOF
-  )
+  user_data = base64encode(templatefile("user-data.sh", {
+    server_port = var.server_port
+    db_address  = data.terraform_remote_state.db.outputs.address
+    db_port     = data.terraform_remote_state.db.outputs.port
+  }))
+
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
 }
 
 # =============================================================================
@@ -240,4 +244,15 @@ resource "aws_lb_listener_rule" "asg" {
     type             = "forward"
     target_group_arn = aws_alb_target_group.asg.arn
   }
+}
+
+# get this webserver-cluster to read the outputs of the mysql database statefile by using/adding the data source "terraform_remote_state"
+data "terraform_remote_state" "db" {
+  backend = "s3"
+  config = {
+    bucket = "mlawal-terraform-up-and-running-state"
+    key    = "stage/data-stores/mysql/terraform.tfstate"
+    region = "us-east-1"
+  }
+
 }
